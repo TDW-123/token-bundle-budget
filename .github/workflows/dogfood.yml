@@ -1,0 +1,54 @@
+name: Dogfood Actions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dogfood:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate llms.txt preview
+        uses: TDW-123/llms-txt-action@v1
+        with:
+          docs-dir: '.'
+          output-dir: '.llms-preview'
+          base-url: 'https://github.com/${{ github.repository }}/blob/main'
+          include-full: 'true'
+
+      - name: Prepare diff for PR guard
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff "origin/${{ github.base_ref }}...HEAD" > .pr-diff.patch
+          elif git rev-parse HEAD~1 >/dev/null 2>&1; then
+            git diff HEAD~1..HEAD > .pr-diff.patch
+          else
+            touch .pr-diff.patch
+          fi
+
+      - name: Run ai-slop-pr-guard
+        uses: TDW-123/ai-slop-pr-guard@v1
+        with:
+          diff-path: '.pr-diff.patch'
+          pr-title: ${{ github.event.pull_request.title || github.event.head_commit.message }}
+          pr-body: ${{ github.event.pull_request.body || format('Automated dogfood verification for commit {0} in {1}.', github.sha, github.repository) }}
+          max-score: '60'
+
+      - name: Check token & bundle budget
+        uses: TDW-123/token-bundle-budget@v1
+        with:
+          files: 'src'
+          estimator: 'cl100k'
+          max-tokens: '100000'
+          max-gzip-kb: '250'
