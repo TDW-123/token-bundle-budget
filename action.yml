@@ -1,0 +1,35 @@
+name: 'token-bundle-budget'
+description: 'Measure raw KB, gzip KB, and LLM context token deltas per changed file with Markdown PR reports.'
+author: 'TDW-123'
+branding:
+  icon: 'bar-chart-2'
+  color: 'purple'
+inputs:
+  files:
+    description: 'Comma-separated file paths or directories to measure.'
+    required: false
+    default: 'src'
+  estimator:
+    description: 'Token estimator: cl100k, o200k, claude, or code-aware.'
+    required: false
+    default: 'cl100k'
+  max-tokens:
+    description: 'Maximum allowed total tokens before failing CI.'
+    required: false
+    default: '100000'
+  max-gzip-kb:
+    description: 'Maximum allowed total gzip KB before failing CI.'
+    required: false
+    default: '250'
+outputs:
+  total-raw-kb:
+    description: 'Total raw kilobytes measured.'
+  total-gzip-kb:
+    description: 'Total gzip kilobytes measured.'
+  total-tokens:
+    description: 'Estimated total LLM context tokens.'
+  passed:
+    description: 'true if within all configured budgets.'
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

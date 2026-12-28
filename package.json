@@ -1,0 +1,22 @@
+{
+  "name": "token-bundle-budget",
+  "version": "1.0.0",
+  "description": "Zero-dependency GitHub Action and CLI that tracks raw bytes, gzip bytes, and LLM context token budgets on every PR.",
+  "type": "module",
+  "license": "MIT",
+  "author": "TDW-123",
+  "bin": { "token-bundle-budget": "./dist/cli.mjs" },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.mjs", "require": "./dist/index.cjs" } },
+  "files": ["dist", "action.yml", "README.md", "LICENSE"],
+  "engines": { "node": ">=20.0.0" },
+  "keywords": ["github-action", "tokens", "bundle-size", "llm", "ai", "ci", "typescript", "zero-dependency"],
+  "repository": { "type": "git", "url": "git+https://github.com/TDW-123/token-bundle-budget.git" },
+  "homepage": "https://github.com/TDW-123/token-bundle-budget#readme",
+  "bugs": { "url": "https://github.com/TDW-123/token-bundle-budget/issues" },
+  "scripts": { "build": "node scripts/build.mjs", "typecheck": "tsc --noEmit", "test": "node --test tests/*.test.mjs", "bench": "node scripts/bench.mjs" },
+  "dependencies": {},
+  "devDependencies": { "@types/node": "^22.10.0", "esbuild": "^0.25.0", "typescript": "^5.7.0" }
+}
